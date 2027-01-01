@@ -1,0 +1,4 @@
+{
+  "id": "bluemap-pumpkin",
+  "entrypoint": "io.github.paarthshah.bluemappumpkin.BlueMapPumpkinAddon"
+}
