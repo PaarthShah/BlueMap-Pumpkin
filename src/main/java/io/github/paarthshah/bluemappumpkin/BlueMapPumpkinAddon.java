@@ -2,6 +2,7 @@ package io.github.paarthshah.bluemappumpkin;
 
 import de.bluecolored.bluemap.core.util.Key;
 import de.bluecolored.bluemap.core.world.mca.region.RegionType;
+import io.github.paarthshah.bluemappumpkin.live.LivePlayers;
 
 /**
  * Entrypoint, called by BlueMap when the addon is loaded
@@ -18,6 +19,7 @@ public class BlueMapPumpkinAddon implements Runnable {
     @Override
     public void run() {
         RegionType.REGISTRY.register(PUMP);
+        LivePlayers.register();
     }
 
 }

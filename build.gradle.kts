@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "io.github.paarthshah"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -12,10 +12,10 @@ repositories {
 
 dependencies {
     // everything the addon needs at runtime is part of the BlueMap CLI
-    compileOnly("de.bluecolored:bluemap-core:5.31")
+    compileOnly("de.bluecolored:bluemap-common:5.31")
 
-    testImplementation("de.bluecolored:bluemap-core:5.31")
-    testImplementation("de.bluecolored:bluemap-api:2.8.4") // bluemap-core's gradle-metadata is missing this version
+    testImplementation("de.bluecolored:bluemap-common:5.31")
+    testImplementation("de.bluecolored:bluemap-api:2.8.4") // bluemap-common's gradle-metadata is missing this version
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

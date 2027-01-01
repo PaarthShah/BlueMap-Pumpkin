@@ -25,16 +25,29 @@ jobs:
           distribution: 'temurin'
           java-version: 25
           cache: 'gradle'
-      - name: Build and test
+      - name: Build and test addon
         run: ./gradlew build --stacktrace
-      - name: Upload jar
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-wasip3
+          rustup default stable
+      - name: Build Pumpkin plugin
+        working-directory: pumpkin-plugin
+        run: cargo build --release --locked --target wasm32-wasip3
+      - name: Collect files
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' pumpkin-plugin/Cargo.toml)
+          mkdir dist
+          cp "build/libs/BlueMap-Pumpkin-$VERSION.jar" dist/
+          cp pumpkin-plugin/target/wasm32-wasip3/release/bluemap_pumpkin.wasm "dist/BlueMap-Pumpkin-$VERSION.wasm"
+      - name: Upload files
         uses: actions/upload-artifact@v7
         with:
           name: BlueMap-Pumpkin
-          path: build/libs/*.jar
+          path: dist/*
           if-no-files-found: error
 
-  # pushing a tag like "v1.0.0" also publishes the jar as a github-release
+  # pushing a tag like "v1.0.0" also publishes the files as a github-release
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -42,14 +55,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download jar
+      - name: Download files
         uses: actions/download-artifact@v8
         with:
           name: BlueMap-Pumpkin
-          path: libs
-      - name: Check that the tag matches the version of the jar
-        run: test -f "libs/BlueMap-Pumpkin-${GITHUB_REF_NAME#v}.jar"
+          path: dist
+      - name: Check that the tag matches the version of the files
+        run: test -f "dist/BlueMap-Pumpkin-${GITHUB_REF_NAME#v}.jar"
       - name: Create release
-        run: gh release create "$GITHUB_REF_NAME" libs/*.jar --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
